@@ -71,7 +71,7 @@ def _evaluate_loop(
     threshold: float,
     axioms: typing.Optional[typing.Callable[[dict, tf.Tensor], tf.Tensor]] = None,
     satisfiability_weight: float = 1.0,
-    verbose: int = 1,
+    verbose: typing.Union[int, str] = 1,
 ) -> dict:
     """
     Shared evaluation loop (no gradient updates).
@@ -97,9 +97,10 @@ def _evaluate_loop(
 
     no_batches = len(generator)
     pb_size = 60
+    show_progress = verbose in (1, "auto")
 
     for i, (features, labels) in enumerate(generator):
-        if verbose > 0:
+        if show_progress:
             pb_step = int((i + 1) / no_batches * pb_size)
             pb = "=" * pb_step + "." * (pb_size - pb_step)
             print(f"\r[{pb}] {i + 1}/{no_batches}", end="", flush=True)
@@ -158,7 +159,7 @@ def _evaluate_loop(
         for m in (precision_m, recall_m, accuracy_m, f1_m, mcc_m):
             m.update_state(labels, preds)
 
-    if verbose > 0:
+    if show_progress:
         print()
 
     result = {
@@ -176,6 +177,9 @@ def _evaluate_loop(
 
     if sat_batches > 0:
         result["Sat"] = float((sat_sum / sat_batches).numpy())
+
+    if verbose == 2:
+        print(f"{no_batches}/{no_batches} - loss: {result['Loss']:.4f}")
 
     return result
 
