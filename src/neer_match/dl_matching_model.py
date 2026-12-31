@@ -181,6 +181,9 @@ class DLMatchingModel(tf.keras.Model):
         custom loop (no axioms). Returns TP, FP, TN, FN, Accuracy, Precision,
         Recall, F1, MCC, and the training loss summed across batches.
 
+        For data frames, pass ``verbose=0`` for silence, ``1`` or ``"auto"``
+        for a progress bar (default), or ``2`` for a single summary line.
+
         Called without data frames, as :func:`tensorflow.keras.Model.evaluate`
         -- which is how Keras itself scores validation_data during fit -- it
         defers to that method.
@@ -211,6 +214,7 @@ class DLMatchingModel(tf.keras.Model):
             base_loss_fn=self.loss,  # whatever you compiled with (incl. custom)
             threshold=getattr(self, "_threshold", 0.5),
             axioms=None,  # DL path → no axioms
+            verbose=kwargs.get("verbose", "auto"),
         )
 
     def predict_from_generator(self, generator: DataGenerator, **kwargs) -> tf.Tensor:
